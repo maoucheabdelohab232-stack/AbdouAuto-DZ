@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoDoc DZ</title>
+<style>
+body{font-family:Arial;background:#f1f5f3;padding:15px;color:#18352d}header{background:#123b35;color:white;padding:20px;border-radius:12px}.card{background:white;padding:15px;margin:12px 0;border-radius:12px}input,button{width:100%;padding:12px;margin:6px 0;box-sizing:border-box;font-size:16px}button{background:#176b58;color:white;border:0;border-radius:8px}.vehicle{border:1px solid #ddd;padding:12px;margin:10px 0;border-radius:10px}
+</style>
+</head>
+<body>
+<header><h2>AutoDoc DZ</h2>مراقبة وثائق المركبات</header>
+<div class="card"><h3>إضافة مركبة</h3>
+<input id="plate" placeholder="رقم التسجيل"><input id="name" placeholder="نوع المركبة"><input id="driver" placeholder="اسم السائق">
+<label>انتهاء التأمين</label><input id="insurance" type="date"><label>انتهاء الفحص التقني</label><input id="inspection" type="date"><label>انتهاء الضريبة</label><input id="tax" type="date">
+<button onclick="addCar()">حفظ المركبة</button></div>
+<div class="card"><h3>قائمة المركبات: <span id="count">0</span></h3><div id="list"></div></div>
+<div class="card"><h3>نسخة احتياطية</h3><button onclick="backup()">تصدير البيانات</button><input type="file" id="restoreFile" accept="application/json" onchange="restore(event)"></div>
+<script>
+const KEY='autodocdz_vehicles';let cars=JSON.parse(localStorage.getItem(KEY)||'[]');
+function persist(){localStorage.setItem(KEY,JSON.stringify(cars));render()}
+function addCar(){const plate=document.getElementById('plate').value.trim();if(!plate){alert('أدخل رقم التسجيل');return}cars.push({id:Date.now(),plate,name:document.getElementById('name').value,driver:document.getElementById('driver').value,insurance:document.getElementById('insurance').value,inspection:document.getElementById('inspection').value,tax:document.getElementById('tax').value});['plate','name','driver','insurance','inspection','tax'].forEach(id=>document.getElementById(id).value='');persist()}
+function safe(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function left(d){if(!d)return 'غير محدد';const n=Math.ceil((new Date(d+'T00:00:00')-new Date(new Date().toDateString()))/86400000);return n<0?'منتهية منذ '+(-n)+' يوم':n===0?'تنتهي اليوم':'باقي '+n+' يوم'}
+function render(){document.getElementById('count').textContent=cars.length;document.getElementById('list').innerHTML=cars.map(c=>`<div class="vehicle"><b>${safe(c.plate)}</b> — ${safe(c.name)}<p>السائق: ${safe(c.driver)}</p><p>التأمين: ${left(c.insurance)}</p><p>الفحص: ${left(c.inspection)}</p><p>الضريبة: ${left(c.tax)}</p><button onclick="deleteCar(${c.id})">حذف المركبة</button></div>`).join('')||'<p>مازال ما ضفت حتى مركبة.</p>'}
+function deleteCar(id){if(confirm('تحب تحذف المركبة؟')){cars=cars.filter(c=>c.id!==id);persist()}}
+function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cars,null,2)],{type:'application/json'}));a.download='AutoDocDZ-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!Array.isArray(data))throw Error();cars=data;persist();alert('تم استيراد النسخة')}catch{alert('الملف غير صالح')}};r.readAsText(f)}
+render();
+</script>
+</body>
+</html>
