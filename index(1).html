@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b5d4b"><meta name="mobile-web-app-capable" content="yes">
+<title>AutoDoc DZ</title>
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--tx:#17211d;--mu:#5b6b64;--pr:#0b5d4b;--bd:#dfe5e2;--r:#c62828;--o:#ef6c00;--y:#c98a00;--g:#2e7d32;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101513;--card:#1a211e;--tx:#e8eeeb;--mu:#9bada5;--pr:#2fa88a;--bd:#2b3632;--y:#f9a825}}
+:root[data-theme="dark"]{--bg:#101513;--card:#1a211e;--tx:#e8eeeb;--mu:#9bada5;--pr:#2fa88a;--bd:#2b3632;--y:#f9a825}
+html,body{height:auto}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,"Segoe UI",Roboto,Tahoma,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--pr);color:#fff}
+header h1{margin:0;font-size:18px}
+main{padding:12px 12px 140px;max-width:720px;margin:auto}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;border:0;background:none;color:var(--mu);padding:8px 2px;font:inherit;font-size:11px}
+nav button.on{color:var(--pr);font-weight:700}nav span{display:block;font-size:20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:8px 0}
+.row{display:flex;gap:8px;align-items:center}.row>.grow{flex:1;min-width:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid .card{margin:0}
+.big{font-size:26px;font-weight:700}.mu{color:var(--mu);font-size:13px}
+.badge{font-weight:700;white-space:nowrap}
+.btn{background:var(--pr);color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit;font-weight:600}
+.btn.ghost{background:none;color:var(--pr);border:1px solid var(--pr)}.btn.del{background:none;color:var(--r);padding:6px 8px}
+.seg{display:flex;border:1px solid var(--pr);border-radius:10px;overflow:hidden;margin:4px 0}
+.seg button{flex:1;border:0;background:none;color:var(--pr);padding:8px;font:inherit}.seg button.on{background:var(--pr);color:#fff}
+label{display:block;margin:8px 0;font-size:13px;color:var(--mu)}
+input,select{width:100%;box-sizing:border-box;padding:10px;margin-top:4px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.fab{position:fixed;bottom:84px;inset-inline-end:16px;width:56px;height:56px;border-radius:28px;border:0;background:var(--pr);color:#fff;font-size:28px;box-shadow:0 2px 8px #0004}
+.toast{position:fixed;bottom:150px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}th,td{border:1px solid var(--bd);padding:4px 6px;text-align:start;white-space:nowrap}
+.rep h2{margin:0 0 4px;color:var(--pr)}.rep h3{margin:14px 0 4px;color:var(--pr)}
+.sig{width:220px;height:80px;border:1px solid var(--tx);margin-top:6px}
+@media print{header,nav,.noprint,.fab{display:none!important}body{background:#fff;color:#000}main{padding:0;max-width:none}.card{border:0;padding:0}:root{--tx:#000;--pr:#0b5d4b;--bd:#999;--mu:#333}}
+</style></head><body>
+<header><h1>AutoDoc DZ</h1><button class="btn ghost" style="color:#fff;border-color:#fff" data-a="lang" id="lb"></button></header>
+<main id="app"></main><nav id="nav"></nav>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const T={dash:["لوحة القيادة","Tableau de bord"],fleet:["الأسطول","Flotte"],docs:["الوثائق","Documents"],logs:["السجلات","Journaux"],reports:["التقارير","Rapports"],
+vehicles:["المركبات","Véhicules"],drivers:["السائقون","Conducteurs"],trips:["الرحلات","Trajets"],fuel:["الوقود","Carburant"],maint:["الصيانة والأعطال","Entretien et pannes"],
+add:["إضافة","Ajouter"],save:["حفظ","Enregistrer"],cancel:["إلغاء","Annuler"],confirm:["تأكيد الحذف؟","Confirmer ?"],del:["حذف","Supprimer"],
+plate:["رقم التسجيل","Immatriculation"],type:["النوع","Type"],brand:["العلامة والطراز","Marque et modèle"],odo:["العداد (كم)","Compteur (km)"],name:["الاسم الكامل","Nom complet"],phone:["الهاتف","Téléphone"],
+owner:["المالك","Titulaire"],kind:["الوثيقة","Document"],expiry:["تاريخ الانتهاء","Date d’expiration"],vehicle:["المركبة","Véhicule"],driver:["السائق","Conducteur"],date:["التاريخ","Date"],
+startKm:["كم الانطلاق","Km départ"],endKm:["كم الوصول","Km arrivée"],dest:["الوجهة","Destination"],liters:["اللترات","Litres"],cost:["التكلفة (دج)","Coût (DA)"],desc:["الوصف","Description"],event:["النوع","Nature"],
+MAINT:["صيانة","Entretien"],BREAK:["عطل","Panne"],car:["سيارة","Voiture"],truck:["شاحنة","Camion"],van:["حافلة صغيرة","Fourgon"],bus:["حافلة","Bus"],moto:["دراجة نارية","Moto"],machine:["آلية","Engin"],
+INS:["التأمين","Assurance"],CT:["المراقبة التقنية","Contrôle technique"],VIG:["القسيمة","Vignette"],LIC:["رخصة السياقة","Permis de conduire"],
+expired:["منتهية منذ","Expiré depuis"],days:["يوم","j"],soon:["وثائق تنتهي خلال 30 يوماً","Documents à échéance ≤ 30 j"],urgent:["عاجلة أو منتهية (≤7)","Urgents ou expirés (≤7)"],near:["قريبة (8–30)","Proches (8–30)"],
+wkm:["كم هذا الأسبوع","Km cette semaine"],wfuel:["وقود الأسبوع (دج)","Carburant semaine (DA)"],wr:["التقرير الأسبوعي","Rapport hebdomadaire"],period:["الفترة","Période"],
+leader:["اسم قائد الفريق","Nom du chef d’équipe"],sign:["توقيع قائد الفريق","Signature du chef d’équipe"],summary:["الملخص","Résumé"],alerts:["التنبيهات","Alertes"],none:["لا توجد بيانات","Aucune donnée"],
+tkm:["مجموع الكيلومترات","Total km"],tfuel:["الوقود (لتر / دج)","Carburant (L / DA)"],tm:["كلفة الصيانة (دج)","Coût entretien (DA)"],br:["عدد الأعطال","Pannes"],
+invalid:["بيانات غير صحيحة","Données invalides"],rlang:["لغة التقرير","Langue du rapport"],howpdf:["لحفظ PDF: من صفحة التطبيق اختر Export ثم PDF، ثم وقّع على الخانة.","Pour le PDF : depuis la page de l’application, choisissez Export puis PDF, puis signez dans la case."],
+dt:["التاريخ","Date"]};
+const tt=(k,a)=>(T[k]||[k,k])[a?0:1];
+let S={v:[],d:[],doc:[],t:[],f:[],m:[],lead:"",ar:true,n:1};
+try{const x=localStorage.getItem("adz");if(x)S=Object.assign(S,JSON.parse(x))}catch(e){}
+const persist=()=>{try{localStorage.setItem("adz",JSON.stringify(S))}catch(e){}};
+const t=k=>tt(k,S.ar);
+const DAY=864e5,pad=n=>String(n).padStart(2,"0");
+const iso=d=>{const x=new Date(d);return x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate())};
+const tod=()=>iso(Date.now());
+const days=e=>Math.round((new Date(e+"T00:00:00")-new Date(tod()+"T00:00:00"))/DAY);
+const wk=()=>{const d=new Date(),k=(d.getDay()+6)%7;return[iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()-k)),iso(new Date(d.getFullYear(),d.getMonth(),d.getDate()-k+6))]};
+const col=d=>d<=7?"var(--r)":d<=15?"var(--o)":d<=30?"var(--y)":"var(--g)";
+const due=(d,a)=>d<0?tt("expired",a)+" "+(-d)+" "+tt("days",a):d+" "+tt("days",a);
+const nid=()=>S.n++;
+const n1=x=>String(Math.round(x*10)/10);
+const vn=i=>(S.v.find(x=>x.id==i)||{}).plate||"—",dn=i=>(S.d.find(x=>x.id==i)||{}).name||"—";
+const own=o=>o.ot=="V"?vn(o.oid):dn(o.oid);
+let tab=0,sub=0,form=false,pend="",RL=null;
+const cur=()=>tab==1?["v","d"][sub]:tab==2?"doc":["t","f","m"][sub];
+const TY=()=>["car","truck","van","bus","moto","machine"].map(k=>[k,t(k)]);
+const VO=()=>S.v.map(x=>[x.id,x.plate]),DO=()=>S.d.map(x=>[x.id,x.name]);
+const FM={v:()=>[["plate"],["type","sel",TY()],["brand"],["odo","num"]],d:()=>[["name"],["phone"]],
+doc:()=>[["owner","sel",S.v.map(x=>["V:"+x.id,x.plate]).concat(S.d.map(x=>["D:"+x.id,x.name]))],["kind","sel",["INS","CT","VIG","LIC"].map(k=>[k,t(k)])],["expiry","date"]],
+t:()=>[["vehicle","sel",VO()],["driver","sel",DO()],["date","date"],["startKm","num"],["endKm","num"],["dest"]],
+f:()=>[["vehicle","sel",VO()],["date","date"],["liters","num"],["cost","num"]],
+m:()=>[["vehicle","sel",VO()],["date","date"],["event","sel",[["MAINT",t("MAINT")],["BREAK",t("BREAK")]]],["desc"],["cost","num"]]};
+function formHtml(){return `<div class="card"><h3>${t("add")}</h3>`+FM[cur()]().map(([n,ty,o])=>`<label>${t(n)}`+(ty=="sel"?`<select id="f_${n}">${o.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join("")}</select>`:`<input id="f_${n}" ${ty=="num"?'type="text" inputmode="decimal"':ty=="date"?'type="date" value="'+tod()+'"':'type="text"'}>`)+`</label>`).join("")+`<div class="row"><button class="btn" data-a="save">${t("save")}</button><button class="btn ghost" data-a="cancel">${t("cancel")}</button></div></div>`}
+function toast(m){const e=document.createElement("div");e.className="toast";e.textContent=m;document.body.appendChild(e);setTimeout(()=>e.remove(),2200)}
+function saveForm(){const k=cur(),g=n=>(($("#f_"+n)||{}).value||""),num=n=>{const x=parseFloat(g(n).replace(",","."));return isNaN(x)?null:x};let ok=false;
+if(k=="v"&&g("plate").trim()){S.v.push({id:nid(),plate:g("plate").trim(),type:g("type"),brand:g("brand").trim(),odo:num("odo")||0});ok=true}
+else if(k=="d"&&g("name").trim()){S.d.push({id:nid(),name:g("name").trim(),phone:g("phone").trim()});ok=true}
+else if(k=="doc"&&g("owner")&&g("expiry")){const p=g("owner").split(":");S.doc.push({id:nid(),ot:p[0],oid:+p[1],kind:g("kind"),exp:g("expiry")});ok=true}
+else if(k=="t"){const a=num("startKm"),b=num("endKm");if(g("vehicle")&&g("driver")&&g("date")&&a!=null&&b!=null&&b>=a){S.t.push({id:nid(),vid:+g("vehicle"),did:+g("driver"),date:g("date"),a,b,dest:g("dest").trim()});const v=S.v.find(x=>x.id==+g("vehicle"));if(v)v.odo=Math.max(v.odo,b);ok=true}}
+else if(k=="f"){const l=num("liters"),c=num("cost");if(g("vehicle")&&g("date")&&l!=null&&c!=null){S.f.push({id:nid(),vid:+g("vehicle"),date:g("date"),l,c});ok=true}}
+else if(k=="m"&&g("vehicle")&&g("date")){S.m.push({id:nid(),vid:+g("vehicle"),date:g("date"),br:g("event")=="BREAK",desc:g("desc").trim(),c:num("cost")||0});ok=true}
+if(!ok){toast(t("invalid"));return}persist();form=false;render()}
+function del(c,i){i=+i;if(c=="v"){S.doc=S.doc.filter(x=>!(x.ot=="V"&&x.oid==i))}if(c=="d"){S.doc=S.doc.filter(x=>!(x.ot=="D"&&x.oid==i))}S[c]=S[c].filter(x=>x.id!=i);persist()}
+function item(c,o,title,subt,badge,color){const key=c+":"+o.id;return `<div class="card row"><div class="grow"><b>${esc(title)}</b><div class="mu">${esc(subt)}</div></div>${badge?`<span class="badge" style="color:${color}">${esc(badge)}</span>`:""}<button class="btn del" data-a="del:${key}">${pend==key?t("confirm"):"🗑"}</button></div>`}
+const segH=o=>`<div class="seg">${o.map((x,i)=>`<button class="${sub==i?"on":""}" data-a="sub:${i}">${x}</button>`).join("")}</div>`;
+const empty=a=>a.length?"":`<p class="mu">${t("none")}</p>`;
+function dash(){const ws=wk()[0],dl=S.doc.map(x=>[x,days(x.exp)]).sort((a,b)=>a[1]-b[1]),dd=dl.filter(x=>x[1]<=30);
+const st=(l,v,c)=>`<div class="card"><div class="big" style="color:${c}">${v}</div><div class="mu">${l}</div></div>`;
+return `<div class="grid">${st(t("vehicles"),S.v.length,"var(--pr)")}${st(t("drivers"),S.d.length,"var(--pr)")}${st(t("urgent"),dl.filter(x=>x[1]<=7).length,"var(--r)")}${st(t("near"),dl.filter(x=>x[1]>7&&x[1]<=30).length,"var(--o)")}${st(t("wkm"),S.t.filter(x=>x.date>=ws).reduce((s,x)=>s+x.b-x.a,0),"var(--pr)")}${st(t("wfuel"),Math.round(S.f.filter(x=>x.date>=ws).reduce((s,x)=>s+x.c,0)),"var(--pr)")}</div><h3>${t("soon")}</h3>`+empty(dd)+dd.map(([x,d])=>`<div class="card row"><div class="grow"><b>${t(x.kind)} — ${esc(own(x))}</b><div class="mu">${x.exp}</div></div><span class="badge" style="color:${col(d)}">${due(d,S.ar)}</span></div>`).join("")}
+function fleet(){return segH([t("vehicles"),t("drivers")])+(form?formHtml():"")+(sub==0?empty(S.v)+S.v.map(v=>item("v",v,v.plate,t(v.type)+" · "+v.brand+" · "+v.odo+" km")).join(""):empty(S.d)+S.d.map(d=>item("d",d,d.name,d.phone)).join(""))}
+function docs(){const l=S.doc.slice().sort((a,b)=>a.exp<b.exp?-1:1);return (form?formHtml():"")+empty(l)+l.map(x=>{const d=days(x.exp);return item("doc",x,t(x.kind)+" — "+own(x),x.exp,due(d,S.ar),col(d))}).join("")}
+function logs(){const r=a=>a.slice().sort((x,y)=>x.date<y.date?1:-1);return segH([t("trips"),t("fuel"),t("maint")])+(form?formHtml():"")+(sub==0?empty(S.t)+r(S.t).map(x=>item("t",x,vn(x.vid)+" · "+dn(x.did),x.date+" · "+x.a+"→"+x.b+" ("+(x.b-x.a)+" km) · "+x.dest)).join(""):sub==1?empty(S.f)+r(S.f).map(x=>item("f",x,vn(x.vid),x.date+" · "+x.l+" L · "+x.c)).join(""):empty(S.m)+r(S.m).map(x=>item("m",x,vn(x.vid)+" · "+t(x.br?"BREAK":"MAINT"),x.date+" · "+x.desc+" · "+x.c)).join(""))}
+function reports(){const a=RL==null?S.ar:RL,q=k=>tt(k,a),[f,to]=wk(),w=x=>x.date>=f&&x.date<=to;
+const T1=S.t.filter(w),F1=S.f.filter(w),M1=S.m.filter(w),D1=S.doc.map(x=>[x,days(x.exp)]).filter(x=>x[1]<=30).sort((x,y)=>x[1]-y[1]);
+const tb=(h,rows)=>rows.length?`<div class="wrap"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table></div>`:`<p class="mu">${q("none")}</p>`;
+return `<div class="noprint"><label>${t("leader")}<input id="lead" type="text" value="${esc(S.lead)}"></label><label>${t("rlang")}</label><div class="seg"><button class="${a?"on":""}" data-a="rl:1">العربية</button><button class="${a?"":"on"}" data-a="rl:0">Français</button></div><p class="mu">${tt("howpdf",a)}</p></div>
+<div class="card rep" dir="${a?"rtl":"ltr"}" lang="${a?"ar":"fr"}"><h2>AutoDoc DZ — ${q("wr")}</h2><div class="mu">${q("period")}: ${f} → ${to}</div>
+<h3>${q("summary")}</h3><div>${q("vehicles")}: ${S.v.length} | ${q("drivers")}: ${S.d.length}</div><div>${q("tkm")}: ${T1.reduce((s,x)=>s+x.b-x.a,0)}</div><div>${q("tfuel")}: ${n1(F1.reduce((s,x)=>s+x.l,0))} / ${n1(F1.reduce((s,x)=>s+x.c,0))}</div><div>${q("tm")}: ${n1(M1.reduce((s,x)=>s+x.c,0))} | ${q("br")}: ${M1.filter(x=>x.br).length}</div>
+<h3>${q("trips")}</h3>${tb([q("dt"),q("vehicle"),q("driver"),"km",q("dest")],T1.map(x=>[x.date,vn(x.vid),dn(x.did),x.b-x.a,x.dest]))}
+<h3>${q("fuel")}</h3>${tb([q("dt"),q("vehicle"),"L",q("cost")],F1.map(x=>[x.date,vn(x.vid),x.l,x.c]))}
+<h3>${q("maint")}</h3>${tb([q("dt"),q("vehicle"),q("event"),q("desc"),q("cost")],M1.map(x=>[x.date,vn(x.vid),q(x.br?"BREAK":"MAINT"),x.desc,x.c]))}
+<h3>${q("alerts")}</h3>${tb([q("kind"),q("owner"),q("expiry"),""],D1.map(([x,d])=>[q(x.kind),own(x),x.exp,due(d,a)]))}
+<h3>${q("sign")}</h3><div class="sig"></div><div style="margin-top:6px">${esc(S.lead)||"........................"}</div><div class="mu">${tod()}</div></div>`}
+function render(){document.documentElement.lang=S.ar?"ar":"fr";document.documentElement.dir=S.ar?"rtl":"ltr";$("#lb").textContent=S.ar?"FR":"عربي";
+const tabs=["dash","fleet","docs","logs","reports"],ic=["🏠","🚗","📄","📋","📊"];
+$("#nav").innerHTML=tabs.map((k,i)=>`<button class="${tab==i?"on":""}" data-a="tab:${i}"><span>${ic[i]}</span>${t(k)}</button>`).join("");
+$("#app").innerHTML=[dash,fleet,docs,logs,reports][tab]()+([1,2,3].includes(tab)&&!form?`<button class="fab" data-a="add" aria-label="${t("add")}">＋</button>`:"")}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b)return;const[a,x,y]=b.dataset.a.split(":");
+if(a!="del")pend="";
+if(a=="tab"){tab=+x;sub=0;form=false}else if(a=="sub"){sub=+x;form=false}else if(a=="add"){if(tab==3&&!S.v.length||tab==2&&!S.v.length&&!S.d.length||tab==3&&sub==0&&!S.d.length){toast(t("invalid")+" — "+t("vehicles")+" / "+t("drivers"));return}form=true}
+else if(a=="cancel")form=false;else if(a=="save"){saveForm();return}else if(a=="lang"){S.ar=!S.ar;RL=null;persist()}else if(a=="rl")RL=x=="1";
+else if(a=="del"){const k=x+":"+y;if(pend==k){del(x,y);pend=""}else pend=k}
+render()});
+document.addEventListener("input",e=>{if(e.target.id=="lead"){S.lead=e.target.value;persist()}});
+document.addEventListener("change",e=>{if(e.target.id=="lead")render()});
+render();
+</script></body></html>
