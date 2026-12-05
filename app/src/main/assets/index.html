@@ -3,29 +3,102 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#147d50">
 <title>AutoDoc DZ</title>
 <style>
-body{font-family:Arial;background:#f1f5f3;padding:15px;color:#18352d}header{background:#123b35;color:white;padding:20px;border-radius:12px}.card{background:white;padding:15px;margin:12px 0;border-radius:12px}input,button{width:100%;padding:12px;margin:6px 0;box-sizing:border-box;font-size:16px}button{background:#176b58;color:white;border:0;border-radius:8px}.vehicle{border:1px solid #ddd;padding:12px;margin:10px 0;border-radius:10px}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f6f2;font-family:Arial,sans-serif;color:#19352a}
+header{background:#147d50;color:white;padding:20px 16px;border-radius:0 0 20px 20px}
+header h1{margin:0;font-size:25px}
+header p{margin:7px 0 0;font-size:13px}
+main{padding:14px;max-width:750px;margin:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat,.panel{background:white;border-radius:13px;padding:13px;box-shadow:0 2px 8px #0000000c}
+.stat strong{display:block;font-size:23px;color:#147d50}
+.stat span{font-size:12px;color:#66776d}
+h2{font-size:18px;margin:5px 0 13px}
+input,select,textarea{width:100%;padding:12px;margin:5px 0 10px;border:1px solid #d5e1d8;border-radius:9px;font-size:15px;background:white}
+label{font-size:13px;font-weight:bold}
+button{border:0;border-radius:9px;padding:11px 14px;font-size:14px;font-weight:bold;cursor:pointer}
+.primary{background:#147d50;color:white;width:100%}
+.secondary{background:#e5f3e9;color:#147d50}
+.danger{background:#ffeded;color:#b52c2c}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.vehicle{background:white;border-radius:13px;padding:14px;margin:10px 0;box-shadow:0 2px 8px #0000000c}
+.vehicle h3{margin:0 0 8px;color:#147d50}
+.info{font-size:13px;line-height:1.9;color:#4d6054}
+.badge{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;background:#e4f4e9;color:#147d50}
+.warning{background:#fff0d7;color:#996000}
+.expired{background:#ffe5e5;color:#b52c2c}
+.hidden{display:none}
+#search{margin-top:12px}
+footer{text-align:center;color:#7c8c81;font-size:11px;padding:20px}
 </style>
 </head>
 <body>
-<header><h2>AutoDoc DZ</h2>مراقبة وثائق المركبات</header>
-<div class="card"><h3>إضافة مركبة</h3>
-<input id="plate" placeholder="رقم التسجيل"><input id="name" placeholder="نوع المركبة"><input id="driver" placeholder="اسم السائق">
-<label>انتهاء التأمين</label><input id="insurance" type="date"><label>انتهاء الفحص التقني</label><input id="inspection" type="date"><label>انتهاء الضريبة</label><input id="tax" type="date">
-<button onclick="addCar()">حفظ المركبة</button></div>
-<div class="card"><h3>قائمة المركبات: <span id="count">0</span></h3><div id="list"></div></div>
-<div class="card"><h3>نسخة احتياطية</h3><button onclick="backup()">تصدير البيانات</button><input type="file" id="restoreFile" accept="application/json" onchange="restore(event)"></div>
+<header><h1>🚗 AutoDoc DZ</h1><p>نظام متابعة وثائق المركبات والأسطول</p></header>
+<main>
+<div class="stats">
+<div class="stat"><strong id="total">0</strong><span>المركبات</span></div>
+<div class="stat"><strong id="alertCount">0</strong><span>وثائق منتهية أو قريبة</span></div>
+<div class="stat"><strong id="validCount">0</strong><span>وثائق سليمة</span></div>
+</div>
+<section class="panel">
+<h2 id="formTitle">➕ إضافة مركبة جديدة</h2>
+<form id="vehicleForm">
+<input type="hidden" id="editId">
+<label>رقم تسجيل المركبة</label><input id="plate" required placeholder="مثال: 12345-116-19">
+<label>نوع المركبة / الموديل</label><input id="model" required placeholder="مثال: Toyota Hilux">
+<label>اسم السائق</label><input id="driver" placeholder="اسم السائق">
+<label>تاريخ انتهاء التأمين</label><input id="insurance" type="date">
+<label>تاريخ انتهاء الفحص التقني</label><input id="inspection" type="date">
+<label>تاريخ انتهاء القسيمة</label><input id="vignette" type="date">
+<label>ملاحظات</label><textarea id="notes" rows="2" placeholder="ملاحظات إضافية"></textarea>
+<button class="primary" type="submit" id="saveBtn">حفظ المركبة</button>
+<button class="secondary hidden" type="button" id="cancelBtn" onclick="resetForm()">إلغاء التعديل</button>
+</form></section>
+<section style="margin-top:18px"><h2>📋 قائمة المركبات</h2>
+<input id="search" placeholder="🔍 ابحث برقم التسجيل أو السائق أو الموديل"><div id="vehicleList"></div></section>
+<section class="panel" style="margin-top:16px"><h2>💾 النسخ الاحتياطي</h2>
+<p style="font-size:13px;color:#66776d">احتفظ بنسخة من بياناتك لاسترجاعها عند تغيير الهاتف.</p>
+<div class="actions"><button class="secondary" onclick="exportData()">تصدير البيانات</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">استرجاع نسخة</button>
+<input id="importFile" type="file" accept=".json" class="hidden"></div></section>
+</main><footer>AutoDoc DZ © 2026 - إدارة ومتابعة الأسطول</footer>
 <script>
-const KEY='autodocdz_vehicles';let cars=JSON.parse(localStorage.getItem(KEY)||'[]');
-function persist(){localStorage.setItem(KEY,JSON.stringify(cars));render()}
-function addCar(){const plate=document.getElementById('plate').value.trim();if(!plate){alert('أدخل رقم التسجيل');return}cars.push({id:Date.now(),plate,name:document.getElementById('name').value,driver:document.getElementById('driver').value,insurance:document.getElementById('insurance').value,inspection:document.getElementById('inspection').value,tax:document.getElementById('tax').value});['plate','name','driver','insurance','inspection','tax'].forEach(id=>document.getElementById(id).value='');persist()}
-function safe(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function left(d){if(!d)return 'غير محدد';const n=Math.ceil((new Date(d+'T00:00:00')-new Date(new Date().toDateString()))/86400000);return n<0?'منتهية منذ '+(-n)+' يوم':n===0?'تنتهي اليوم':'باقي '+n+' يوم'}
-function render(){document.getElementById('count').textContent=cars.length;document.getElementById('list').innerHTML=cars.map(c=>`<div class="vehicle"><b>${safe(c.plate)}</b> — ${safe(c.name)}<p>السائق: ${safe(c.driver)}</p><p>التأمين: ${left(c.insurance)}</p><p>الفحص: ${left(c.inspection)}</p><p>الضريبة: ${left(c.tax)}</p><button onclick="deleteCar(${c.id})">حذف المركبة</button></div>`).join('')||'<p>مازال ما ضفت حتى مركبة.</p>'}
-function deleteCar(id){if(confirm('تحب تحذف المركبة؟')){cars=cars.filter(c=>c.id!==id);persist()}}
-function backup(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(cars,null,2)],{type:'application/json'}));a.download='AutoDocDZ-backup.json';a.click();URL.revokeObjectURL(a.href)}
-function restore(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!Array.isArray(data))throw Error();cars=data;persist();alert('تم استيراد النسخة')}catch{alert('الملف غير صالح')}};r.readAsText(f)}
+let vehicles=[];
+try{
+const current=localStorage.getItem("autodoc_vehicles");
+const legacy=localStorage.getItem("autodocdz_vehicles");
+vehicles=JSON.parse(current||legacy||"[]");
+if(!Array.isArray(vehicles))vehicles=[];
+vehicles=vehicles.map(v=>({id:String(v.id??(Date.now()+Math.random())),plate:v.plate||"",model:v.model||v.name||"",driver:v.driver||"",insurance:v.insurance||"",inspection:v.inspection||"",vignette:v.vignette||v.tax||"",notes:v.notes||""}));
+localStorage.setItem("autodoc_vehicles",JSON.stringify(vehicles));
+}catch(e){vehicles=[]}
+const $=id=>document.getElementById(id);
+function saveData(){localStorage.setItem("autodoc_vehicles",JSON.stringify(vehicles));render()}
+function daysLeft(date){if(!date)return null;const today=new Date();today.setHours(0,0,0,0);return Math.ceil((new Date(date+"T00:00:00")-today)/86400000)}
+function status(date){const d=daysLeft(date);if(d===null)return '<span class="badge">غير مسجل</span>';if(d<0)return '<span class="badge expired">منتهي</span>';if(d<=30)return '<span class="badge warning">قريب الانتهاء: '+d+' يوم</span>';return '<span class="badge">ساري</span>'}
+function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function render(){
+const query=$("search").value.trim().toLowerCase(),list=$("vehicleList");list.innerHTML="";
+let alerts=0,valid=0;
+vehicles.forEach(v=>[v.insurance,v.inspection,v.vignette].forEach(date=>{if(date){if(daysLeft(date)<=30)alerts++;else valid++}}));
+$("total").textContent=vehicles.length;$("alertCount").textContent=alerts;$("validCount").textContent=valid;
+const filtered=vehicles.filter(v=>[v.plate,v.model,v.driver].join(" ").toLowerCase().includes(query));
+if(!filtered.length){list.innerHTML='<div class="panel" style="text-align:center;color:#77877d">لا توجد مركبات. أضف أول مركبة من النموذج أعلاه.</div>';return}
+filtered.forEach(v=>{const div=document.createElement("div");div.className="vehicle";
+div.innerHTML=`<h3>🚘 ${escapeHTML(v.plate)}</h3><div class="info"><strong>المركبة:</strong> ${escapeHTML(v.model)}<br><strong>السائق:</strong> ${escapeHTML(v.driver||"غير محدد")}<br><strong>التأمين:</strong> ${status(v.insurance)}<br><strong>الفحص التقني:</strong> ${status(v.inspection)}<br><strong>القسيمة:</strong> ${status(v.vignette)}<br><strong>ملاحظات:</strong> ${escapeHTML(v.notes||"لا توجد")}</div><div class="actions"><button class="secondary" onclick="editVehicle('${v.id}')">✏️ تعديل</button><button class="danger" onclick="deleteVehicle('${v.id}')">🗑️ حذف</button></div>`;
+list.appendChild(div)})
+}
+$("vehicleForm").addEventListener("submit",e=>{e.preventDefault();const id=$("editId").value;const data={id:id||String(Date.now()),plate:$("plate").value.trim(),model:$("model").value.trim(),driver:$("driver").value.trim(),insurance:$("insurance").value,inspection:$("inspection").value,vignette:$("vignette").value,notes:$("notes").value.trim()};
+if(id){const index=vehicles.findIndex(v=>String(v.id)===id);if(index!==-1)vehicles[index]=data}else vehicles.push(data);saveData();resetForm()});
+function editVehicle(id){const v=vehicles.find(x=>String(x.id)===String(id));if(!v)return;$("editId").value=v.id;["plate","model","driver","insurance","inspection","vignette","notes"].forEach(k=>$(k).value=v[k]||"");$("formTitle").textContent="✏️ تعديل بيانات المركبة";$("saveBtn").textContent="حفظ التعديلات";$("cancelBtn").classList.remove("hidden");window.scrollTo({top:0,behavior:"smooth"})}
+function deleteVehicle(id){if(!confirm("هل أنت متأكد من حذف هذه المركبة؟"))return;vehicles=vehicles.filter(v=>String(v.id)!==String(id));saveData()}
+function resetForm(){$("vehicleForm").reset();$("editId").value="";$("formTitle").textContent="➕ إضافة مركبة جديدة";$("saveBtn").textContent="حفظ المركبة";$("cancelBtn").classList.add("hidden")}
+$("search").addEventListener("input",render);
+function exportData(){const blob=new Blob([JSON.stringify(vehicles,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="AutoDoc-DZ-backup.json";a.click();URL.revokeObjectURL(url)}
+$("importFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data))throw Error();if(!confirm("استرجاع النسخة سيعوض البيانات الحالية. هل تريد المتابعة؟"))return;vehicles=data.map(v=>({...v,id:String(v.id??Date.now()+Math.random())}));saveData();alert("تم استرجاع النسخة.")}catch(err){alert("ملف النسخة غير صالح.")}e.target.value=""});
 render();
 </script>
 </body>
